@@ -1,51 +1,26 @@
-name: build & test
+# This workflow will install Python dependencies, run tests and lint with a single version of Python
+# For more information see: https://help.github.com/actions/language-and-framework-guides/using-python-with-github-actions
 
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'pyproject.toml'
-      - 'setup.py'
-      - '.github/workflows/**'
-      - 'highway_env/**'
-      - 'tests/**'
+name: build
 
-permissions:
-  contents: read
+on: push
 
 jobs:
   build:
 
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     strategy:
       matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
-        include:
-          - os: windows-latest
-            python-version: "3.10"
-          - os: windows-latest
-            python-version: "3.14"
-          - os: macos-latest
-            python-version: "3.10"
-          - os: macos-latest
-            python-version: "3.14"
+        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12']
 
     steps:
-    - uses: actions/checkout@v7
-    - name: Install OS dependencies
-      if: runner.os == 'Linux'
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y pkg-config libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev libfreetype6-dev libportmidi-dev
-    - name: Install uv
-      uses: astral-sh/setup-uv@v7
+    - uses: actions/checkout@v2
+    - name: Set up Python
+      uses: actions/setup-python@v1
       with:
         python-version: ${{ matrix.python-version }}
     - name: Install dependencies
-      run: uv sync --group test
+      run: pip install .[testing]
     - name: Test with pytest
-      run: uv run pytest -n logical --cov=./ --cov-report=xml
+      run: pytest --cov=./ --cov-report=xml
